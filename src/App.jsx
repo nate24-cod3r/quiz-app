@@ -4,105 +4,105 @@ import QuestionCard from './components/QuestionCard';
 
 function App() {
 
-  const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(false);
-  const [timeLeft, setTimeLeft, ] = useState(15)
-  const [quizFinshed, setQuizFinshed] = useState(false)
-  
-
+  const [timeLeft, setTimeLeft, ] = useState(15);
+  const [quizFinshed, setQuizFinshed] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("React");
+  const [quizStarted, setQuizStarted] = useState(false);
   const questions = [
 {
 id: 1,
-question: "Which language is used for React?",
-options: ["Python", "Javascript", "C++", "Java"],
-correctAnswer: "Javascript"
-},
-{
-id: 2,
-question: "What is JSX?",
-options: [
-"A JavaScript framework",
-"A syntax extension for JavaScript",
-"A CSS preprocessor",
-"A database query language"
-],
-correctAnswer: "A syntax extension for JavaScript"
-},
-{
-id: 3,
-question: "Which hook is used to manage state in a functional component?",
-options: ["useEffect", "useState", "useContext", "useRef"],
+category: "React",
+question: "Which hook is used to manage state?",
+options: ["useEffect", "useState", "useRef", "useMemo"],
 correctAnswer: "useState"
 },
 {
+id: 2,
+category: "React",
+question: "What is JSX?",
+options: [
+"A database",
+"A CSS framework",
+"A JavaScript syntax extension",
+"A programming language"
+],
+correctAnswer: "A JavaScript syntax extension"
+},
+{
+id: 3,
+category: "React",
+question: "Which method is used to render lists?",
+options: ["filter()", "map()", "find()", "reduce()"],
+correctAnswer: "map()"
+},
+{
 id: 4,
-question: "What is the correct way to pass data from a parent to a child component?",
-options: ["Using state", "Using props", "Using refs", "Using context"],
-correctAnswer: "Using props"
+category: "JavaScript",
+question: "Which keyword declares a variable?",
+options: ["var", "int", "string", "define"],
+correctAnswer: "var"
 },
 {
 id: 5,
-question: "Which method is used to render a React element to the DOM?",
-options: ["ReactDOM.render()", "React.render()", "DOM.render()", "ReactDOM.mount()"],
-correctAnswer: "ReactDOM.render()"
+category: "JavaScript",
+question: "Which method adds an item to an array?",
+options: ["pop()", "push()", "shift()", "slice()"],
+correctAnswer: "push()"
 },
 {
 id: 6,
-question: "What does the useEffect hook do?",
-options: [
-"Manages component state",
-"Performs side effects in functional components",
-"Creates a new component",
-"Handles routing"
-],
-correctAnswer: "Performs side effects in functional components"
+category: "JavaScript",
+question: "Which symbol is used for strict equality?",
+options: ["=", "==", "===", "!="],
+correctAnswer: "==="
 },
 {
 id: 7,
-question: "What is the virtual DOM in React?",
+category: "HTML",
+question: "What does HTML stand for?",
 options: [
-"A direct copy of the real DOM",
-"A lightweight in-memory representation of the real DOM",
-"A CSS framework",
-"A browser API"
+"Hyper Text Markup Language",
+"High Text Machine Language",
+"Hyper Transfer Markup Language",
+"Home Tool Markup Language"
 ],
-correctAnswer: "A lightweight in-memory representation of the real DOM"
+correctAnswer: "Hyper Text Markup Language"
 },
 {
 id: 8,
-question: "How do you conditionally render a component in React?",
-options: [
-"Using if statements or ternary operators",
-"Using the switch keyword only",
-"Using the renderIf() method",
-"Using the conditional() function"
-],
-correctAnswer: "Using if statements or ternary operators"
+category: "HTML",
+question: "Which tag creates a hyperlink?",
+options: ["<link>", "<a>", "<href>", "<url>"],
+correctAnswer: "<a>"
 },
 {
 id: 9,
-question: "Which of the following is NOT a built-in React hook?",
-options: ["useState", "useEffect", "useFetch", "useReducer"],
-correctAnswer: "useFetch"
+category: "CSS",
+question: "Which property changes text color?",
+options: ["font-size", "background", "color", "text-style"],
+correctAnswer: "color"
 },
 {
 id: 10,
-question: "What is the purpose of 'key' prop in React lists?",
-options: [
-"To style list items",
-"To help React identify which items have changed",
-"To sort the list",
-"To encrypt list data"
-],
-correctAnswer: "To help React identify which items have changed"
+category: "CSS",
+question: "Which property creates space inside an element?",
+options: ["margin", "padding", "border", "display"],
+correctAnswer: "padding"
 }
 ];
 
-const question = questions[currentQuestion]
+const cQuestions = questions.filter(
+  (question1) => question1.category === selectedCategory
+  )
+  
+
+const question = cQuestions[currentQuestion]
 
 useEffect(()=>{
-  if(answered, quizFinshed){
+  if(!quizStarted || answered || quizFinshed){
     return;
   }
   if(timeLeft === 0){
@@ -115,7 +115,7 @@ useEffect(()=>{
   }, 1000) //1000 milliseconds = 1 second
 
   return () => clearTimeout(timer)
-}, [timeLeft, answered, quizFinshed])
+}, [timeLeft, answered, quizFinshed, quizStarted])
 
   function handleCorrectAnswer(){
     setScore(score+1);
@@ -142,10 +142,46 @@ useEffect(()=>{
     setTimeLeft(15)
     setQuizFinshed(false)
   } 
+  function handleCatagroySelect(category){
+    setSelectedCategory(category)
+  }
+  function startQuiz(){
+    setCurrentQuestion(0)
+    setScore(0)
+    setAnswered(false)
+    setTimeLeft(15)
+    setQuizFinshed(false)
+    setQuizStarted(true)
+  }
 
   const progress = ((currentQuestion + (answered ? 1 : 0)) / questions.length)*100
 
+  
+  if(!quizStarted){
+    return (
+      <div className='app'>
+        <div className='welcome card'>
+           <h1> 
+            Welcome to Quiz Master
+           </h1>
+           <p>Select a category tp test your Knowledge</p>
+           <h3>Choose your Category</h3>
 
+           <div className='categories'>
+              {["React","Javascript", "HTML", "CSS"].map(
+                 (category) => (
+                  <button key={category} className={
+                    selectedCategory === category
+                    ? "category-button active" : "category-button"
+                    } onClick={()=> handleCatagroySelect(category)}>{category}</button>
+                 )
+                 )}
+           </div>
+           <button className='start-button' onClick={startQuiz}>StartQuiz</button>
+        </div>
+      </div>
+    )
+  }
 
   if(quizFinshed){
     const percentage = Math.round(Math.round((score/questions.length) * 100))
@@ -162,7 +198,7 @@ useEffect(()=>{
         </p>
         <br />
         <br />
-        <button onClick={restartQuiz}>Restart Quiz?</button>
+        <button onClick={restartQuiz} >Restart Quiz?</button>
       </div>
     )
   }
